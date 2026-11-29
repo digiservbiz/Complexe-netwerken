@@ -183,7 +183,7 @@ svg text{font-family:var(--mono)}
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
   .menu{display:inline-block}
-  nav#side{position:fixed;left:0;top:0;bottom:0;width:min(320px,86vw);height:auto;background:var(--bg);z-index:60;transform:translateX(-102%);transition:transform .25s;border-right:1px solid var(--line);padding-top:0;overscroll-behavior:contain}
+  nav#side{position:fixed;left:0;top:0;bottom:0;width:min(320px,86vw);height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:120px;background:var(--bg);z-index:60;transform:translateX(-102%);transition:transform .25s;border-right:1px solid var(--line);padding-top:0;overscroll-behavior:contain}
   body.navopen nav#side{transform:none;box-shadow:0 0 40px #000c}
   body.navopen{overflow:hidden}
   #backdrop{display:none;position:fixed;inset:0;background:#0009;z-index:55}
