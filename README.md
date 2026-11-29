@@ -1,1 +1,18 @@
-# Complexe-netwerken
+# Complexe Netwerken: interactive course
+
+An interactive, dark-themed course for the CVO Encora course "Complexe Netwerken". English explanations with the Dutch terms kept (netwerk-ID, broadcastadres, subnetmasker).
+
+**Live:** https://digiservbiz.github.io/Complexe-netwerken/
+
+## Contents
+- Binary and hex
+- Hoofdstuk 1: Patchkabel (T-568B, cable categories)
+- Hoofdstuk 2: OSI and TCP/IP, encapsulation, ports, reading frames byte by byte
+- Hoofdstuk 3: IP addressing: subnetting, VLSM, hopping (static routing), supernetting
+- Hoofdstuk 4: VLAN (access/trunk, 802.1Q, router-on-a-stick, MikroTik)
+- Animations (play, pause, scrub, step by step), exercises with solutions, cheat sheet, endless subnet trainer
+
+## Notes
+- One self-contained file: `index.html`. No build step. Progress is stored in the browser (localStorage).
+- Fonts load from Google Fonts; everything else works offline.
+- The Hoofdstuk 2 frames were rebuilt from the answer key, and the supernetting answers (3.4) were computed, because the original images and key were not available.
