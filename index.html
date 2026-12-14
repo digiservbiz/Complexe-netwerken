@@ -24,7 +24,7 @@
 html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
 body[data-ch="0"]{--c:var(--grey)} body[data-ch="1"]{--c:var(--orange)} body[data-ch="2"]{--c:var(--green)}
-body[data-ch="3"]{--c:var(--blue)} body[data-ch="4"]{--c:var(--brown)} body[data-ch="5"]{--c:var(--warn)}
+body[data-ch="3"]{--c:var(--blue)} body[data-ch="4"]{--c:var(--brown)} body[data-ch="5"]{--c:var(--warn)} body[data-ch="6"]{--c:#d58bff}
 code,.mono{font-family:var(--mono);font-size:.92em}
 code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
 a{color:var(--c)}
@@ -51,7 +51,7 @@ button{font:inherit}
 nav#side .navclose{display:none}
 nav#side{position:sticky;top:51px;align-self:start;height:calc(100vh - 51px);overflow-y:auto;padding:16px 12px 40px 16px;border-right:1px solid var(--line)}
 .ch{margin:0 0 4px;--k:var(--grey)}
-.ch[data-ch="1"]{--k:var(--orange)}.ch[data-ch="2"]{--k:var(--green)}.ch[data-ch="3"]{--k:var(--blue)}.ch[data-ch="4"]{--k:var(--brown)}.ch[data-ch="5"]{--k:var(--warn)}
+.ch[data-ch="1"]{--k:var(--orange)}.ch[data-ch="2"]{--k:var(--green)}.ch[data-ch="3"]{--k:var(--blue)}.ch[data-ch="4"]{--k:var(--brown)}.ch[data-ch="5"]{--k:var(--warn)}.ch[data-ch="6"]{--k:#d58bff}
 .ch h3{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--k);margin:16px 0 6px;display:flex;gap:8px;align-items:center}
 .ch h3::before{content:"";width:14px;height:4px;border-radius:3px;background:var(--k)}
 .ch a{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;padding:6px 8px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.35}
@@ -193,6 +193,8 @@ svg text{font-family:var(--mono)}
   .ptxt{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important;scroll-behavior:auto!important}}
+pre{overflow-x:auto;max-width:100%}
+.stepper,.st-view,.st-body{min-width:0;max-width:100%}
 </style>
 </head>
 <body data-ch="0">
@@ -360,6 +362,7 @@ const CHAPTERS=[
   {n:2,name:'2 · OSI and TCP/IP'},
   {n:3,name:'3 · IP addressing'},
   {n:4,name:'4 · VLAN'},
+  {n:6,name:'5 · IPv6'},
   {n:5,name:'Practice'}
 ];
 const LESSONS=[];
@@ -1971,17 +1974,17 @@ lesson('3-12',3,'Supernetting',root=>{
 });
 
 lesson('3-13',3,'Exercises: supernetting (3.4)',root=>{
-  root.innerHTML=`<p class="lead">Supernetting practice. The answer key I have for this section is empty, so <b>I computed these answers myself</b> and checked them with code.</p><div id="L"></div>`;
+  root.innerHTML=`<p class="lead">Exercises 1 to 11 from your teacher's supernet videos. The answers are recalculated (this is not an official written key).</p>
+  <div class="tip"><p><b>Quick method:</b> 1) block = 256 − the mask number that is not 255 or 0. 2) Network-ID = the multiple of the block at or below the IP number. 3) Broadcast = next multiple − 1.</p><p><b>Given "n × 256 addresses":</b> block = n, mask number = 256 − n.</p></div><div id="L"></div>`;
   const L=$('#L',root);
-  const sets=[['192.168.4.0/24, 192.168.5.0/24, 192.168.6.0/24, 192.168.7.0/24',['192.168.4.0','192.168.5.0','192.168.6.0','192.168.7.0']],
-    ['10.1.8.0/24 … 10.1.15.0/24 (8 networks)',Array.from({length:8},(_,i)=>`10.1.${8+i}.0`)],
-    ['172.16.32.0/20 and 172.16.48.0/20',['172.16.32.0','172.16.48.0']],
-    ['192.168.100.0/26, .64/26, .128/26, .192/26',['192.168.100.0','192.168.100.64','192.168.100.128','192.168.100.192']]];
-  sets.forEach(([t,ips],k)=>exCard(L,'Exercise '+(k+1),b=>{
-    const S=superOf(ips);b.innerHTML=`<p>${t}. Summarise in one network.</p><div id="x"></div>`;
-    fillTable($('#x',b),{head:['Question','Answer'],rows:[['Supernet network-ID',{a:n2ip(S.net),w:150}],['Prefix',{a:`/${S.p}|${n2ip(S.m)}`,w:150}]]});
-  }));
-  exCard(L,'Exercise 5 · can 192.168.1.0/24 to 192.168.3.0/24 be summarised exactly?',b=>{mcq(b,[{q:'Three networks: 1.0, 2.0, 3.0 (all /24)',o:['Yes, /22','No, not exactly','Yes, /23'],a:1,why:'Three is not a power of 2. Summarising as /22 (1.0–4.0) would also cover 192.168.0.0 to 192.168.3.255, which includes 0.0 that is not yours. Use 192.168.2.0/23 for 2.0+3.0 and 1.0/24 separately.'}]);});
+  const ask=(title,q,rows)=>exCard(L,title,b=>{b.innerHTML=`<p>${q}</p><div id="x"></div>`;fillTable($('#x',b),{head:['Question','Answer'],rows:rows.map(([k,v])=>[k,{a:v,w:170}])});});
+  [['192.168.50.22',21],['192.168.22.222',20],['192.168.67.210',18],['10.213.197.22',18],['172.16.99.33',17]].forEach(([ip,p],i)=>{const c=calc(ip,p);
+    ask('Exercise '+(i+1),`<span class="mono">${ip}</span> with mask <span class="mono">${n2ip(maskOf(p))}</span>`,[['Network-ID',n2ip(c.net)],['Broadcastadres',n2ip(c.bc)],['Number of IP addresses',`${2**(32-p)}|${(2**(32-p)).toLocaleString('de-DE')}`],...(i>2?[['Supernet? (yes/no)','no|nee']]:[])]);});
+  [['192.168.55.227',23,2],['192.168.216.15',21,8],['192.168.216.15',20,16]].forEach(([ip,p,n],i)=>{const c=calc(ip,p);
+    ask('Exercise '+(i+6),`<span class="mono">${ip}</span> is in a supernet of ${n} × 256 addresses`,[['Subnet mask',`${n2ip(maskOf(p))}|/${p}`],['Network-ID',n2ip(c.net)],['Broadcastadres',n2ip(c.bc)]]);});
+  ask('Exercise 9','ipconfig shows <span class="mono">192.168.125.189</span> / <span class="mono">255.255.248.0</span>',[['Network-ID','192.168.120.0'],['Broadcastadres','192.168.127.255'],['Usable hosts','2046|2.046']]);
+  ask('Exercise 10','Merge <span class="mono">192.168.4.0</span> up to <span class="mono">192.168.7.0</span> (all /24)',[['Network-ID','192.168.4.0'],['Subnet mask','255.255.252.0|/22'],['Broadcastadres','192.168.7.255']]);
+  ask('Exercise 11','Is <span class="mono">192.168.3.0 / 255.255.254.0</span> possible?',[['Possible? (yes/no)','yes|ja'],['Network-ID it belongs to','192.168.2.0'],['Broadcastadres','192.168.3.255'],['Usable hosts','510']]);
 });
 /* ================= CHAPTER 4 · VLAN ================= */
 lesson('4-1',4,'Why VLANs? Broadcast domains',root=>{
@@ -2065,6 +2068,220 @@ lesson('4-3',4,'Inter-VLAN routing and MikroTik',root=>{
     {title:'Fill the bridge VLAN table',html:'<pre class="mono">/interface bridge vlan\nadd bridge=bridge1 tagged=ether1 untagged=ether2 vlan-ids=10\nadd bridge=bridge1 tagged=ether1 untagged=ether3 vlan-ids=20</pre><p>Untagged = access ports of that VLAN. Tagged = the trunk.</p>'},
     {title:'Enable VLAN filtering last',html:'<pre class="mono">/interface bridge set bridge1 vlan-filtering=yes</pre><p>Check that you can still reach the router.</p>'}]);
 });
+lesson('4-4',4,'Exercises: VLAN (chapter 4)',root=>{
+  root.innerHTML=`<p class="lead">From your teacher's correction key: the tests of exercises 1 to 3, the questions of exercise 6 and the terms of exercise 7.</p><div id="L"></div><h3>Exercise 6 · control questions</h3><div id="Q"></div><h3>Exercise 7 · terms</h3><div id="T"></div>`;
+  const L=$('#L',root);
+  const yn=(q,yes,why)=>({q,o:['Works','Fails'],a:yes?0:1,why});
+  exCard(L,'Exercise 1 · one switch, VLAN 10 (PC0, PC1) and VLAN 20 (PC2, PC3), all in 192.168.1.0/24',b=>mcq(b,[yn('PC0 → PC1',true,'Same VLAN.'),yn('PC0 → PC2',false,'Other VLAN = other broadcast domain: the ARP request never arrives, even in the same subnet.'),yn('PC2 → PC3',true,'Same VLAN.')]));
+  exCard(L,'Exercise 2 · two switches. Before the trunk, then with it',b=>mcq(b,[yn('No trunk yet: PC0 → PC2 (both VLAN 10)',false,'The link between the switches is still a normal port in VLAN 1.'),yn('Trunk on gi0/1: PC0 → PC2 (VLAN 10)',true,'The frame crosses with tag 10 (TPID 0x8100).'),yn('Trunk, no router: PC0 → PC1 (VLAN 10 → 20)',false,'Another VLAN and subnet, and nothing routes yet.')]));
+  exCard(L,'Exercise 3 · router-on-a-stick',b=>mcq(b,[yn('PC0 → PC1 (VLAN 10 → 20)',true,'The router routes between gi0/0.10 and gi0/0.20.'),{q:'tracert from PC0 to 192.168.20.12: which hops?',o:['192.168.10.1 then 192.168.20.12','192.168.20.1 then 192.168.20.12','Only 192.168.20.12'],a:0,why:'The first hop is the gateway of your own VLAN.'}]));
+  exCard(L,'Exercise 5 · MikroTik firewall: drop from VLAN 20 to VLAN 10',b=>mcq(b,[yn('A (VLAN 10) → B (VLAN 20)',true,'The reply is allowed by "accept established, related", which is above the drop rule.'),yn('B (VLAN 20) → A (VLAN 10)',false,'A new connection from VLAN 20 is dropped.')]));
+  const Q=[['What is the difference between an access port and a trunk port?','An access port belongs to one VLAN and sends untagged frames (end devices). A trunk carries several VLANs with an 802.1Q tag, except the native VLAN (between switches or to a router).'],['How many usable VLANs does 802.1Q allow? Show the calculation.','The VLAN ID has 12 bits: 2¹² = 4096. 0 and 4095 are reserved, so 4094 VLANs (1 to 4094).'],['A PC in VLAN 10 sends a DHCP discover. Who receives it in exercise 2?','Only PC2: also in VLAN 10, reached over the trunk.'],['What does a switch do with an untagged frame arriving on a trunk?','It puts it in the native VLAN (default VLAN 1).'],['Two PCs are in different VLANs. What do you need to let them talk?','A router (or layer 3 switch) and on each PC the default gateway of its own VLAN.'],['Which two MikroTik settings equal "switchport access vlan 10"?','PVID 10 on the port, and the port untagged in VLAN 10 in the bridge VLAN table.'],['Why must the MikroTik bridge be tagged in VLAN 10 and 20?','The router VLAN interfaces hang on the bridge. Only the tag tells the router which VLAN a frame comes from.'],['Why do you enable vlan-filtering last?','From then on the bridge follows the VLAN table strictly. If it is incomplete you can lock yourself out.']];
+  Q.forEach(([q,a],i)=>exCard($('#Q',root),'Question '+(i+1),b=>qa(b,{q,a:'<p>'+a+'</p>'})));
+  const T=[['VLAN','A logical network on a switch.'],['broadcast domain','The part of the network a broadcast reaches.'],['access port','Port in one VLAN, untagged, for end devices.'],['trunk port','Port carrying several VLANs, tagged.'],['tagged / untagged','With or without an 802.1Q tag.'],['IEEE 802.1Q','The VLAN tag standard: 4 bytes, TPID 0x8100, 12-bit VLAN ID.'],['native VLAN','The VLAN that stays untagged on a trunk (default 1).'],['PVID','The VLAN for untagged frames entering a port.'],['subinterface','Virtual port on a router port, e.g. gi0/0.10.'],['router-on-a-stick','One router, one trunk cable, one subinterface per VLAN.'],['VLAN filtering','MikroTik setting that makes the bridge apply the VLAN table.']];
+  $('#T',root).innerHTML=T.map(([k,v])=>sol(k,'<p>'+v+'</p>')).join('');
+});
+/* ================= CHAPTER 5 · IPv6 ================= */
+function v6groups(s){
+  s=s.trim().toLowerCase().split('/')[0];
+  const parts=s.split('::');if(parts.length>2)return null;
+  const a=parts[0]?parts[0].split(':'):[],b=parts.length===2&&parts[1]?parts[1].split(':'):[];
+  const miss=8-a.length-b.length;
+  if(parts.length===1?a.length!==8:miss<1)return null;
+  const g=parts.length===2?[...a,...Array(miss).fill('0'),...b]:a;
+  return g.every(x=>/^[0-9a-f]{1,4}$/.test(x))?g.map(x=>x.padStart(4,'0')):null;
+}
+function v6run(short){ // longest run of zero groups (2 or more), first one wins
+  let best=[-1,0],i=0;
+  while(i<8){if(short[i]==='0'){let j=i;while(j<8&&short[j]==='0')j++;if(j-i>best[1]&&j-i>=2)best=[i,j-i];i=j;}else i++;}
+  return best;
+}
+function v6short(g){
+  const s=g.map(x=>x.replace(/^0{1,3}/,''));const [i,n]=v6run(s);
+  return n?s.slice(0,i).join(':')+'::'+s.slice(i+n).join(':'):s.join(':');
+}
+function v6prefix(g,p){
+  let bits=g.map(x=>parseInt(x,16).toString(2).padStart(16,'0')).join('');
+  bits=bits.slice(0,p).padEnd(128,'0');
+  return v6short(bits.match(/.{16}/g).map(x=>parseInt(x,2).toString(16).padStart(4,'0')))+'/'+p;
+}
+
+/* animation: shorten one address */
+function sceneV6(addr='2001:0db8:0000:0000:0001:0000:0000:0001'){
+  const full=v6groups(addr),short=full.map(x=>x.replace(/^0{1,3}/,'')),[ri,rn]=v6run(short),res=v6short(full);
+  const steps=[
+    {t:2.5,text:'<b>8 groups of 4 hex characters.</b> One group is 16 bits, 8 × 16 = 128 bits.'},
+    {t:6,text:'<b>Rule 1: drop the zeros at the FRONT of each group.</b> A group 0000 becomes 0. Zeros at the end stay.'},
+    {t:9.5,text:rn?`<b>Rule 2: find the longest row of zero groups.</b> Here it is ${rn} groups. If two rows are equally long, take the <b>first</b> one.`:'<b>Rule 2:</b> there is no row of 2 or more zero groups, so :: is not used.'},
+    {t:13,text:`<b>Replace that row by ::</b> (only once). Result: <b>${res}</b>`}
+  ];
+  function draw(t){
+    let h='';const drop=EZ.io(seg(t,3,5)),mark=seg(t,6.3,7.3),col=EZ.io(seg(t,10,11.8));
+    full.forEach((g,i)=>{
+      const x=30+i*107,inRun=rn&&i>=ri&&i<ri+rn,z=4-short[i].length;
+      const gone=inRun?col:0;
+      h+=`<g opacity="${1-gone}" transform="translate(0,${gone*55})">`+RC(x,70,94,60,inRun&&mark>0?'#4a3b12':'#1d2a47',{r:9,st:inRun&&mark>0?MC.warn:MC.line,sw:2});
+      const cw=19,start=x+47-cw*(4-z*drop)/2;
+      for(let k=0;k<4;k++){const lead=k<z;const o=lead?1-drop:1;const px=lead?x+47-cw*2+cw*k+cw/2:start+cw*(k-z*drop)+cw/2+0;
+        const nx=start+cw*(k-z)+cw/2,ox=x+47-cw*2+cw*k+cw/2;
+        h+=TX(lead?ox:lerp(ox,nx,drop),108+(lead?drop*40:0),g[k],{s:22,w:700,c:lead&&t>=2.6?MC.bad:'#fff',o});}
+      h+='</g>';
+      if(i<7)h+=TX(x+100,108,':',{s:22,c:MC.muted,o:1-col});
+    });
+    if(t>=12)h+=RC(150,165,600,56,'#12382a',{r:12,st:MC.green,sw:2,o:seg(t,12,12.8)})+TX(450,200,res,{s:24,w:700,c:'#9ff0c4',o:seg(t,12,12.8)});
+    return h;
+  }
+  return {title:'IPv6 · shorten an address',w:900,h:250,steps,draw};
+}
+/* animation: NDP replaces ARP */
+function sceneNdp(){
+  const steps=[
+    {t:3,text:'<b>PC A wants to ping PC B</b> but does not know the MAC address of B. IPv6 has <b>no broadcast</b> and no ARP.'},
+    {t:7,text:'<b>Neighbor Solicitation (ICMPv6 type 135)</b> to the solicited-node multicast address of B: "Who has this IPv6 address?"'},
+    {t:10,text:'<b>Only PC B listens to that group.</b> PC C ignores the frame at its network card.'},
+    {t:14,text:'<b>Neighbor Advertisement (type 136)</b> straight back to A (unicast): "That is me, this is my MAC address."'},
+    {t:17,text:'<b>PC A stores the MAC in its neighbor cache</b> (the IPv6 version of the ARP table). Now it can ping.'}
+  ];
+  function draw(t){
+    let h=CABLE(130,130,450,130,MC.blue,t>3&&t<7,t)+CABLE(450,130,770,70,MC.blue,(t>3&&t<7)||(t>10&&t<14),t)+CABLE(450,130,770,215,MC.muted,false,t);
+    h+=DEV('pc',110,130,'PC A')+DEV('switch',450,130,'Switch')+DEV('pc',790,70,'PC B',{glow:t>7&&t<10?1:0,gc:MC.green})+DEV('pc',790,215,'PC C');
+    if(t>3.3&&t<7){const p=seg(t,3.5,6.5);h+=p<.5?ENV(lerp(150,450,p*2),130,MC.warn):ENV(lerp(450,750,p*2-1),lerp(130,70,p*2-1),MC.warn)+ENV(lerp(450,750,p*2-1),lerp(130,215,p*2-1),MC.warn,{o:.45});h+=TX(300,40,'NS → ff02::1:ffxx:xxxx',{s:16,c:MC.warn,w:700});}
+    if(t>7.3&&t<10)h+=TX(790,135,'"that is my group"',{s:13,c:MC.green})+TX(790,270,'✖ ignores',{s:13,c:MC.bad});
+    if(t>10.3&&t<14){const p=seg(t,10.5,13.5);h+=p<.5?ENV(lerp(750,450,p*2),lerp(70,130,p*2),MC.green):ENV(lerp(450,150,p*2-1),130,MC.green);h+=TX(300,40,'NA → unicast, with MAC of B',{s:16,c:MC.green,w:700});}
+    if(t>=14)h+=RC(40,190,330,62,'#12382a',{r:10,st:MC.green,o:seg(t,14,15)})+TX(205,215,'neighbor cache of PC A',{s:13,c:MC.muted,o:seg(t,14,15)})+TX(205,238,'IPv6 of B → MAC of B',{s:16,c:'#fff',w:700,o:seg(t,14,15)});
+    return h;
+  }
+  return {title:'NDP · finding the MAC address',w:900,h:285,steps,draw};
+}
+/* animation: SLAAC */
+function sceneSlaac(){
+  const steps=[
+    {t:3,text:'<b>1.</b> The PC makes its own <b>link-local</b> address (fe80::…) and checks it with <b>DAD</b> (is somebody else using it?).'},
+    {t:7,text:'<b>2. Router Solicitation (type 133)</b> to <b>ff02::2</b> (all routers): "Is there a router here?"'},
+    {t:11,text:'<b>3. Router Advertisement (type 134)</b>: here is the <b>prefix</b>, and my link-local address is your <b>gateway</b>.'},
+    {t:14.5,text:'<b>4.</b> The PC sticks its own <b>interface-ID</b> behind the prefix and checks it with DAD. It has a global address, but <b>no DNS server</b> (that needs DHCPv6).'}
+  ];
+  function draw(t){
+    let h=CABLE(170,90,730,90,MC.blue,(t>3&&t<7)||(t>7&&t<11),t)+DEV('pc',130,90,'PC')+DEV('router',770,90,'Router');
+    if(t>.5)h+=TX(130,170,'fe80::a1b2',{s:15,c:MC.blue,w:700,o:seg(t,.5,1.5)});
+    if(t>3.3&&t<7){h+=ENV(lerp(190,710,seg(t,3.5,6.5)),90,MC.warn)+TX(450,55,'RS → ff02::2',{s:16,c:MC.warn,w:700});}
+    if(t>7.3&&t<11){h+=ENV(lerp(710,190,seg(t,7.5,10.5)),90,MC.green)+TX(450,55,'RA: prefix 2001:db8:dead:beef::/64',{s:16,c:MC.green,w:700});}
+    if(t>=11){const q=EZ.io(seg(t,11.3,13));
+      h+=RC(lerp(470,200,q),lerp(130,200,q),260,44,'#12382a',{r:8,st:MC.green})+TX(lerp(600,330,q),lerp(158,228,q),'2001:db8:dead:beef',{s:16,w:700,c:'#9ff0c4'});
+      h+=RC(lerp(60,466,q),200,230,44,'#1d2a47',{r:8,st:MC.blue})+TX(lerp(175,581,q),228,':a1b2:c3d4:e5f6:1',{s:16,w:700,c:'#cfe0ff'});
+      h+=TX(330,265,'prefix (from the router)',{s:12,c:MC.muted,o:q})+TX(581,265,'interface-ID (from the PC)',{s:12,c:MC.muted,o:q});}
+    return h;
+  }
+  return {title:'SLAAC · an address without DHCP',w:900,h:285,steps,draw};
+}
+
+lesson('6-1',6,'IPv6: write and shorten',root=>{
+  root.innerHTML=`
+  <p class="lead">IPv6 is <b>128 bits</b> (IPv4 is 32): <b>8 groups</b> of <b>4 hex characters</b>, separated by <b>:</b></p>
+  <div class="key"><p><b>Shorten in 2 steps.</b> 1) Drop the zeros at the <b>front</b> of each group. 2) Replace the longest row of zero groups by <b>::</b>, only once.</p><p><b>Write in full.</b> Count the groups you see. 8 minus that number = zero groups hidden in ::. Then pad every group to 4 characters.</p></div>
+  <div id="an"></div>
+  <h3>Worked example: write in full</h3>
+  <p class="mono">fe80::1010:2fc:0:9</p>
+  <p>You see 5 groups → 8 − 5 = <b>3</b> zero groups → pad to 4:</p><p class="mono"><b>fe80:0000:0000:0000:1010:02fc:0000:0009</b></p>
+  <h3>Try any address</h3>
+  <div class="card"><input type="text" id="ad" value="2001:2353:0000:0000:0000:0000:1428:57ab" style="width:100%;max-width:430px;font-family:var(--mono)" aria-label="IPv6 address"><div id="out"></div></div>
+  <h3>Exercise 1 · shorten</h3><div id="e1"></div>
+  <h3>Exercise 2 · write in full</h3><div id="e2"></div>
+  <div class="tip"><p><b>Localhost</b> is ::1 (IPv4: 127.0.0.1). Force the version with <span class="mono">ping -4</span> or <span class="mono">ping -6</span>.</p></div>`;
+  motion($('#an',root),sceneV6());
+  const go=()=>{const g=v6groups($('#ad',root).value);$('#out',root).innerHTML=g?tbl(['Form','Address'],[['Full',`<span class="m">${g.join(':')}</span>`],['Short',`<span class="m">${v6short(g)}</span>`]]):'<p class="fb bad">Not a valid IPv6 address (check the number of groups, and use :: only once).</p>';};
+  $('#ad',root).oninput=go;go();
+  const E1=['2000:ab78:0020:01bf:ed89:0000:0000:0001','fe80:0000:0000:0000:0002:0000:0000:fbe8','ae89:2100:01ac:00f0:0000:0000:0000:020f','2001:0db8:8b00:1000:0002:0bc0:0d07:0099','2001:0db8:0000:0000:0000:0000:0000:1000','01ff:4342:eda2:ffff:0012:0001:2222:7789','0000:0000:3454:0323:fae3:0000:0001:2000','0000:0000:0000:0000:0000:0000:0000:0001','0000:0000:0000:0000:0000:0000:0000:0000'];
+  fillTable($('#e1',root),{head:['Full','Short'],rows:E1.map(a=>[`<span class="m">${a}</span>`,{a:v6short(v6groups(a)),w:260}])});
+  const E2=['fe80::1010:2fc:0:9','2001:db8:1:b23:2309::c1','fd00::1000:689:9000:cdf','ff02::2','::1'];
+  fillTable($('#e2',root),{head:['Short','Full'],rows:E2.map(a=>[`<span class="m">${a}</span>`,{a:v6groups(a).join(':'),w:340}])});
+});
+
+lesson('6-2',6,'IPv6: prefix and subnets',root=>{
+  root.innerHTML=`
+  <p class="lead">The <b>prefix</b> is the IPv6 network-ID. The rest is the <b>interface-ID</b> (the host part). A normal LAN uses <b>/64</b>.</p>
+  <div class="key"><p><b>Quick method.</b> /16, /32, /48, /64: keep that many <b>groups</b> (prefix ÷ 16). /52, /56, /60: keep that many <b>characters</b> (prefix ÷ 4). Make the rest 0.</p></div>
+  <h3>Worked example: /56</h3>
+  <p class="mono">300d:00f2:0b34:2100:0000:0000:1200:0001/56</p>
+  <p>56 ÷ 4 = <b>14 characters</b> stay: <span class="mono">300d 00f2 0b34 21</span>. All after that becomes 0 → <b class="mono">300d:f2:b34:2100::/56</b></p>
+  <h3>Prefix calculator</h3>
+  <div class="card"><input type="text" id="ad" value="2001:db8:cafe:12ab::1" style="width:100%;max-width:330px;font-family:var(--mono)" aria-label="IPv6 address"> / <input type="number" id="pl" value="56" min="0" max="128" style="width:80px" aria-label="prefix length"><p id="out" class="mono"></p></div>
+  <h3>Subnetting a /48</h3>
+  <p>1) How many subnets? 2) Borrow n bits (2ⁿ ≥ number). 3) New prefix = 48 + n. 4) Step in the 4th group = 65536 ÷ number of subnets.</p>
+  <p><b>Example: 8 subnets</b> → n = 3 → <b>/51</b> → step 65536 ÷ 8 = <span class="mono">2000</span> (hex).</p>
+  ${tbl(['Subnet','Prefix'],[0,1,2,3,4,5,6,7].map(i=>[i+1,`<span class="m">${v6prefix(v6groups('2001:db8:dead:'+(i*8192).toString(16)+'::'),51)}</span>`]))}
+  <h3>Exercise 4 · prefix</h3><div id="e4"></div>
+  <h3>Exercise 5 · network and host bits</h3><div id="e5"></div>
+  <h3>Exercise 7 · 4 subnets of 2001:db8:dead::/48</h3><div id="e7"></div>`;
+  const go=()=>{const g=v6groups($('#ad',root).value),p=+$('#pl',root).value;$('#out',root).textContent=g&&p>=0&&p<=128?'Prefix: '+v6prefix(g,p):'Enter a valid address and a prefix from 0 to 128.';};
+  $('#ad',root).oninput=go;$('#pl',root).oninput=go;go();
+  const pre=(a,p)=>v6prefix(v6groups(a),p);
+  fillTable($('#e4',root),{head:['Address','Prefix'],rows:[['<span class="m">3211::1234:abcd:5678:1010:cafe/64</span>',{a:pre('3211::1234:abcd:5678:1010:cafe',64),w:230}]]});
+  fillTable($('#e5',root),{head:['Address','Network bits','Host bits','Prefix'],rows:[['2001::1',96],['2001::1',80],['2001::1',16],['300d:00f2:0b34:2100:0000:0000:1200:0001',56],['2001:0db8:acad:1234:5678:0000:0000:0001',48],['2001:0db8:cafe:12ab:0000:0000:0000:0001',56],['fd00:1234:5678:9abc:0000:0000:0000:0001',60]].map(([a,p])=>[`<span class="m">${a}/${p}</span>`,{a:String(p),w:60},{a:String(128-p),w:60},{a:pre(a,p),w:240}])});
+  fillTable($('#e7',root),{head:['Subnet','Prefix (with /length)'],rows:[0,1,2,3].map(i=>[String(i+1),{a:pre('2001:db8:dead:'+(i*16384).toString(16)+'::',50),w:260}])});
+});
+
+lesson('6-3',6,'IPv6: address types and header',root=>{
+  root.innerHTML=`
+  <p class="lead">Look at the <b>first characters</b> to know the type.</p>
+  ${tbl(['Type','Starts with','Where it works','IPv4 version'],[['Global unicast','2 or 3 (2000::/3)','whole internet','public address'],['Link-local','fe80::/10','own segment only, never routed','169.254.x.x'],['Unique local','fd (fc00::/7)','inside the organisation','private address'],['Multicast','ff (ff00::/8)','a group of devices','224.x.x.x'],['Loopback','::1','the device itself','127.0.0.1'],['Unspecified','::','no address yet','0.0.0.0']])}
+  <div class="key"><p><b>Global unicast = 48 + 16 + 64 bits</b>: global routing prefix (from the provider), subnet-ID (you choose), interface-ID (the device).</p><p>The default gateway is usually the router's <b>link-local</b> address. A device can build its interface-ID randomly (Windows) or from its MAC (<b>EUI-64</b>, with fffe in the middle).</p></div>
+  <h3>IPv4 and IPv6 side by side</h3>
+  ${tbl(['','IPv4','IPv6'],[['Address','32 bit, decimal, dots','128 bit, hex, colons'],['Header size','20 to 60 bytes','always 40 bytes'],['Header fields','12 (+ options)','8'],['Header checksum','yes','no'],['Routers fragment','yes','no, only the sender'],['Broadcast','yes','no, multicast instead'],['Find a MAC','ARP','NDP'],['Automatic address','DHCP','SLAAC and/or DHCPv6'],['NAT needed','usually','no (use a firewall)']])}
+  <h3>Header fields to know</h3>
+  ${tbl(['Field','Meaning'],[['Version','always 6'],['Next Header','what is inside: 6 = TCP, 17 = UDP, 58 = ICMPv6'],['Hop Limit','each router does −1; at 0 the packet is dropped (IPv4: TTL)'],['Source / Destination','128 bit each']])}
+  <h3>Exercise 6 · global unicast or not?</h3><div id="q"></div>`;
+  const q=(a,yes,why)=>({q:`Is <span class="mono">${a}</span> a global unicast address?`,o:['Yes','No'],a:yes?0:1,why});
+  mcq($('#q',root),[q('2a02:1810:4d1c:a00::1',true,'It starts with 2.'),q('fe80::1',false,'fe80 is link-local.'),q('3001:abcd::5',true,'It starts with 3.'),q('fd00::12',false,'fd is unique local.'),q('ff02::1',false,'ff is multicast (all nodes).')]);
+});
+
+lesson('6-4',6,'IPv6: NDP, SLAAC and DHCPv6',root=>{
+  root.innerHTML=`
+  <p class="lead">No broadcast in IPv6: devices use <b>multicast</b> (ff…). <b>ff02::1</b> = all devices, <b>ff02::2</b> = all routers, <b>ff02::1:ffxx:xxxx</b> = solicited-node (last 6 hex characters of the address).</p>
+  <h3>NDP: who has this address?</h3><div id="a"></div>
+  <h3>SLAAC: get an address</h3><div id="b"></div>
+  <div class="key"><p><b>DAD</b> (Duplicate Address Detection): the device sends a Neighbor Solicitation for its <b>own new address</b>, with source <b>::</b>. No answer within about 1 second = the address is free.</p></div>
+  <h3>The 4 ICMPv6 numbers</h3>
+  ${tbl(['Type','Message','Short'],[['133','Router Solicitation','is there a router?'],['134','Router Advertisement','here is the prefix'],['135','Neighbor Solicitation','who has this IPv6?'],['136','Neighbor Advertisement','me, here is my MAC']])}
+  <h3>Who gives what?</h3>
+  ${tbl(['Method','Address from','DNS from','Flag in RA'],[['SLAAC','the PC itself','nobody','none'],['Stateless DHCPv6','the PC itself','DHCPv6 server','O-flag'],['Stateful DHCPv6','DHCPv6 server','DHCPv6 server','M-flag']])}
+  <h3>Check yourself</h3><div id="q"></div>`;
+  motion($('#a',root),sceneNdp());motion($('#b',root),sceneSlaac());
+  mcq($('#q',root),[
+    {q:'Which message asks for a MAC address?',o:['Neighbor Solicitation (135)','Router Solicitation (133)','ARP request'],a:0,why:'NDP replaces ARP.'},
+    {q:'Where does a Router Solicitation go?',o:['ff02::1','ff02::2','fe80::1'],a:1,why:'ff02::2 = all routers.'},
+    {q:'A PC used SLAAC only. What is missing?',o:['A gateway','A DNS server','A link-local address'],a:1,why:'For DNS you need DHCPv6.'},
+    {q:'Which command shows the neighbor cache in Windows?',o:['arp -a','netsh interface ipv6 show neighbors','ipconfig /release'],a:1,why:'arp -a is the IPv4 version.'}]);
+});
+
+lesson('6-5',6,'IPv6 in Packet Tracer',root=>{
+  root.innerHTML=`
+  <p class="lead">The commands from exercises 9, 10 and 12.</p>
+  <div class="warn"><p>IPv6 routing is <b>off</b> by default on Cisco. Always type <span class="mono">ipv6 unicast-routing</span> first. Without it SLAAC does not work either.</p></div>
+  <h3>Dual stack on one interface (exercise 9)</h3>
+<pre class="mono">enable
+configure terminal
+ipv6 unicast-routing
+interface gi0/0
+ ip address 192.168.1.1 255.255.255.0
+ ipv6 address 2001:db8:0:1::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+end
+show ipv6 interface brief</pre>
+  <h3>Static route between two routers (exercise 10)</h3>
+<pre class="mono">Router0: ipv6 route 2001:2::/64 gi0/0 fe80::3
+Router1: ipv6 route 2001:1::/64 gi0/0 fe80::1
+show ipv6 route</pre>
+  <p>Read it as: to reach <i>this network</i>, leave through <i>this interface</i> to <i>this next hop</i>. With a link-local next hop you <b>must</b> name the interface, because the same fe80 address can exist on several links.</p>
+  <h3>SLAAC (exercise 12)</h3>
+  <p>Router: <span class="mono">ipv6 unicast-routing</span> and <span class="mono">ipv6 address 2001:db8:dead:beef::1/64</span>. PCs: IPv6 configuration on <b>Automatic</b>. They get the prefix and gateway, but no DNS server.</p>
+  <h3>Check yourself (worked out from the exercises, there is no teacher key for this chapter)</h3><div id="q"></div>`;
+  mcq($('#q',root),[
+    {q:'Exercise 9: PC0 pings fe80::6 (link-local of PC2, on another router port). Does it work?',o:['Yes','No'],a:1,why:'A router never forwards link-local addresses.'},
+    {q:'Exercise 10: which line with S is in the table of Router0?',o:['S 2001:1::/64 via fe80::1','S 2001:2::/64 via fe80::3'],a:1,why:'Router0 needs the route to the far network 2001:2::/64.'},
+    {q:'Exercise 10: tracert from PC0 to 2001:2::10. How many hops?',o:['1','2','3'],a:2,why:'Router0, Router1, then PC1.'}]);
+});
 /* ================= PRACTICE ================= */
 lesson('5-1',5,'Cheat sheet',root=>{
   root.innerHTML=`<p class="lead">Everything you need on one page.</p>
@@ -2113,7 +2330,7 @@ lesson('5-2',5,'Endless subnet trainer',root=>{
 
 lesson('5-3',5,'Animation theatre',root=>{
   root.innerHTML=`<p class="lead">All animations in one place. Each one plays, pauses and scrubs, and <b>Next step</b> shows one idea at a time.</p>`;
-  const list=[['Ping with all routes present (hopping)',()=>sceneHop('ok')],['Ping fails: no route back',()=>sceneHop('noback')],['Ping fails: no route on R0',()=>sceneHop('noroute')],['Cut 256 into 4 parts',()=>sceneCut(4)],['Network-ID and broadcast in binary',()=>sceneAnd('192.168.20.10',28)],['VLSM',()=>sceneVlsm([{name:'Kantoor A',hosts:5},{name:'Kantoor B',hosts:14},{name:'Kantoor C',hosts:30}])],['Supernetting',()=>sceneSuper()],['Encapsulation',()=>sceneEncap()],['TCP handshake',()=>sceneHandshake()],['VLAN tag on a trunk',()=>sceneVlanTag()],['Router-on-a-stick',()=>sceneRos()],['Decimal to binary',()=>sceneBinary(173)]];
+  const list=[['Ping with all routes present (hopping)',()=>sceneHop('ok')],['Ping fails: no route back',()=>sceneHop('noback')],['Ping fails: no route on R0',()=>sceneHop('noroute')],['Cut 256 into 4 parts',()=>sceneCut(4)],['Network-ID and broadcast in binary',()=>sceneAnd('192.168.20.10',28)],['VLSM',()=>sceneVlsm([{name:'Kantoor A',hosts:5},{name:'Kantoor B',hosts:14},{name:'Kantoor C',hosts:30}])],['Supernetting',()=>sceneSuper()],['Encapsulation',()=>sceneEncap()],['TCP handshake',()=>sceneHandshake()],['VLAN tag on a trunk',()=>sceneVlanTag()],['Router-on-a-stick',()=>sceneRos()],['Decimal to binary',()=>sceneBinary(173)],['IPv6: shorten an address',()=>sceneV6()],['IPv6: NDP',()=>sceneNdp()],['IPv6: SLAAC',()=>sceneSlaac()]];
   list.forEach(([t,f])=>{const d=document.createElement('details');d.innerHTML=`<summary>${t}</summary><div></div>`;
     d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.m){d.dataset.m=1;motion($('div',d),f());}});root.appendChild(d);});
 });
