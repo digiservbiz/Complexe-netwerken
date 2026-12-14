@@ -2325,6 +2325,7 @@ lesson('7-1',7,'Exam checklist (15/12, 9:00)',root=>{
   ${tbl(['Header','Bytes'],[['Ethernet (+ 4 FCS at the end)','14'],['802.1Q VLAN tag','4'],['IPv4','20 (up to 60)'],['IPv6','40, always'],['TCP','20 (up to 60)'],['UDP','8']])}
   <h3>Subnetting, VLSM, routing, supernet</h3>${tbl(['Know','Study'],[['Subnets 2, 4, 8, 16, 32; mask, subnet-ID and broadcast <b>in binary</b>',L('0-1','3-1','3-2','3-3','3-5')],['VLSM, large to small and small to large',L('3-6','3-7','3-8')],['Packet Tracer: subnets, VLSM, static and default route',L('3-9','3-10','3-11','7-3')],['Supernet from mask or block size: make your own table, no calculator',L('3-3','3-12','3-13')]])}
   <h3>VLAN and IPv6</h3>${tbl(['Know','Study'],[['VLAN terms and questions',L('4-1','4-2','4-4')],['VLAN by CLI (you fill in the parameters)',L('4-3','7-3')],['IPv6 terms, differences with IPv4, shorten and write in full',L('6-1','6-3')],['Dual stack by CLI (exercise 9), bonus exercise 10',L('7-3','6-5')]])}
+  <p><a class="btn pri" href="#/7-4">Take the mock exam</a></p>
   <div class="tip"><p>Also watch the instruction videos and go through the slides, as your teacher asks.</p></div>`;
 });
 lesson('7-2',7,'Read an IPv6 frame (hex)',root=>{
@@ -2350,7 +2351,141 @@ lesson('7-3',7,'CLI practice: fill in the parameters',root=>{
     fillTable($('#x',x),{head:['Command','Parameter'],rows:[['R0 LAN A: ip address …','192.168.40.1 255.255.255.192'],['R0 link: ip address …','192.168.40.97 255.255.255.252'],['R1 link: ip address …','192.168.40.98 255.255.255.252'],['R1 LAN B: ip address …','192.168.40.65 255.255.255.224'],['R0 static: ip route …','192.168.40.64 255.255.255.224 192.168.40.98'],['R1 default: ip route …','0.0.0.0 0.0.0.0 192.168.40.97']].map(([c,a])=>[`<span class="m">${c}</span>`,{a,w:300}])});
     x.insertAdjacentHTML('beforeend','<div class="key"><p><b>Static route:</b> ip route <i>far network · its mask · next hop</i>. <b>Default route:</b> ip route 0.0.0.0 0.0.0.0 <i>next hop</i> = "everything I do not know goes there".</p></div>');});
 });
-LESSONS.unshift(...LESSONS.splice(LESSONS.findIndex(l=>l.id==='7-1'),3));
+/* ---- mock exam: new numbers on every attempt, graded at the end ---- */
+function mockExam(){
+  const S=[],hx=b=>b.map(hex2).join(' ');
+  const T=(q,a,why)=>({q,a:String(a),why});                       // typed answer
+  const M=(q,right,wrong,why)=>{const o=[right,...wrong].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return {q,o,a:right,why};};
+  const sec=(name,go,items,pre)=>S.push({name,go,items,pre});
+  const ip3=()=>`192.168.${rnd(2,250)}`,mask=p=>n2ip(maskOf(p));
+
+  const cat=pick([['1 Gbit/s over 100 m, cheapest choice','Cat 5e',['Cat 5','Cat 6a','Cat 8']],['10 Gbit/s over 100 m, cheapest choice','Cat 6a',['Cat 5e','Cat 6','Cat 8']]]);
+  const wn=rnd(1,8),names=WIRES.map(w=>w.n);
+  sec('Cables','1-1',[
+    M(`T-568B: which colour is on pin <b>${wn}</b>?`,names[wn-1],names.filter((x,i)=>i!==wn-1).sort(()=>Math.random()-.5).slice(0,3),'T-568B: white/orange, orange, white/green, blue, white/blue, green, white/brown, brown.'),
+    M('A cross cable differs from a straight cable because…','pins 1↔3 and 2↔6 are swapped',['pins 4↔5 and 7↔8 are swapped','both ends use T-568B','it has more wires'],'One end is T-568A, the other T-568B.'),
+    M(cat[0],cat[1],cat[2],'Cat 5e = 1 Gbit/s; Cat 6a = 10 Gbit/s over the full 100 m.')]);
+
+  const o=pick([[7,'Application'],[6,'Presentation'],[5,'Session'],[4,'Transport'],[3,'Network'],[2,'Data link'],[1,'Physical']]);
+  const pd=pick([['Transport (TCP)','segment'],['Internet','packet'],['Network Access (with MAC addresses)','frame'],['Physical','bits']]);
+  sec('OSI and TCP/IP','2-1',[
+    M(`What is OSI layer <b>${o[0]}</b>?`,o[1],['Application','Presentation','Session','Transport','Network','Data link','Physical'].filter(x=>x!==o[1]).sort(()=>Math.random()-.5).slice(0,3),'7 Application, 6 Presentation, 5 Session, 4 Transport, 3 Network, 2 Data link, 1 Physical.'),
+    M(`PDU of the <b>${pd[0]}</b> layer?`,pd[1],['segment','packet','frame','bits'].filter(x=>x!==pd[1]),'data → segment → packet → frame → bits.'),
+    M('How many layers do OSI and TCP/IP have?','7 and 4',['4 and 7','7 and 5','5 and 4'],'TCP/IP: Application, Transport, Internet, Network Access.')]);
+
+  const h=pick([['Ethernet header (without FCS)',14],['IPv4 header (no options)',20],['IPv6 header',40],['TCP header (no options)',20],['UDP header',8]]);
+  const s4=[10,rnd(0,9),rnd(0,9),rnd(2,250)],d4=[192,168,rnd(1,250),rnd(2,250)],port=pick([[80,'0050'],[443,'01bb'],[53,'0035'],[22,'0016']]),ttl=pick([64,128,255]);
+  const f4=[170,187,204,0,0,2,170,187,204,0,0,1,8,0,0x45,0,0,40,0,1,64,0,ttl,6,0,0,...s4,...d4,192,rnd(1,200),0,0,0,0,0,1,0,0,0,0,80,2,32,0,0,0,0,0];
+  f4[36]=parseInt(port[1].slice(0,2),16);f4[37]=parseInt(port[1].slice(2),16);
+  const x=rnd(2,9),y=rnd(2,9),v6=n=>[0x20,1,0x0d,0xb8,0,0,0,n,0,0,0,0,0,0,0,rnd(2,9)],src=v6(x),dst=v6(y),nh=pick([[6,'TCP'],[17,'UDP']]),hl=pick([64,128,255]);
+  const f6=[170,187,204,0,0,2,170,187,204,0,0,1,0x86,0xdd,0x60,0,0,0,0,20,nh[0],hl,...src,...dst];
+  const sh=b=>v6short(Array.from({length:8},(_,i)=>hex2(b[2*i])+hex2(b[2*i+1])));
+  const dump=b=>hexDump(b,[]);
+  sec('Headers and hex frames','2-5',[T(`Size in bytes: <b>${h[0]}</b>`,h[1],'Ethernet 14, IPv4 20, IPv6 40, TCP 20, UDP 8.'),
+    T('Frame A: source IP address?',s4.join('.'),'IPv4: source starts at byte 26 (12 bytes after 45).'),
+    T('Frame A: destination IP address?',d4.join('.'),'The 4 bytes after the source IP.'),
+    T('Frame A: TTL (decimal)?',ttl,'9th byte of the IP header.'),
+    T('Frame A: destination port (decimal)?',port[0],'2nd pair of bytes after the IP header.')],
+    '<p><b>Frame A</b></p>'+dump(f4));
+  sec('IPv6 frame','7-2',[T('Frame B: EtherType (hex)?','86dd|0x86dd','86 dd = IPv6.'),
+    M('Frame B: which protocol is in the data?',nh[1],['TCP','UDP','ICMPv6'].filter(z=>z!==nh[1]),'Next Header 06 = TCP, 11 = UDP, 3a = ICMPv6.'),
+    T('Frame B: hop limit (decimal)?',hl,'The byte right after Next Header.'),
+    T('Frame B: destination IPv6 (short form)?',sh(dst),'16 bytes after the 16 source bytes.')],'<p><b>Frame B</b></p>'+dump(f6));
+
+  const N=pick([2,4,8,16,32]),n=Math.log2(N),bl=256/N,base=ip3(),k=rnd(1,N-1);
+  sec(`Subnetting: ${base}.0/24 into ${N} subnets`,'3-2',[
+    T('Prefix (/..)',`/${24+n}|${24+n}`,`${n} borrowed bit(s).`),
+    T('Subnet mask',mask(24+n),`256 − ${bl} = ${256-bl}.`),
+    T('Last octet of the mask in binary (8 bits)',bin8(256-bl),'Borrowed bits are 1, the rest 0.'),
+    T(`Subnet-ID of subnet number ${k} (first one is 0)`,`${base}.${k*bl}`,`${k} × ${bl}.`),
+    T('Broadcast address of that subnet',`${base}.${k*bl+bl-1}`,'Next subnet-ID minus 1.')]);
+
+  const p=rnd(25,29),hip=`${ip3()}.${rnd(1,254)}`,c=calc(hip,p),last=+hip.split('.')[3];
+  sec(`Host ${hip}/${p}`,'3-1',[
+    T('Last octet of the host in binary',bin8(last),'Use 128 64 32 16 8 4 2 1.'),
+    T('Subnet-ID',n2ip(c.net),'Host bits all 0.'),
+    T('Broadcast address',n2ip(c.bc),'Host bits all 1.'),
+    T('Number of usable hosts',c.hosts,'2^host bits − 2.')]);
+
+  [['big','large to small'],['small','small to large']].forEach(([ord,txt])=>{
+    const nets=[{name:'A',hosts:rnd(40,60)},{name:'B',hosts:rnd(17,28)},{name:'C',hosts:rnd(7,13)}].sort(()=>Math.random()-.5),b=ip3(),r=vlsm(b,nets,ord);
+    sec(`VLSM ${txt}: ${b}.0/24`,'3-6',r.list.slice().sort((a,z)=>a.i-z.i).flatMap(z=>[
+      T(`Network ${z.name} (${z.hosts} hosts): subnet-ID with prefix, like x.x.x.x/26`,`${b}.${z.start}/${z.cidr}`,`Block ${z.size}, order ${txt}.`),
+      T(`Network ${z.name}: broadcast`,`${b}.${z.end}`,'Subnet-ID + block − 1.')]));
+  });
+
+  const sp=rnd(18,22),sip=`192.168.${rnd(17,235)}.${rnd(1,254)}`,sc=calc(sip,sp),cnt=pick([2,4,8,16]),t=rnd(20,230),sc2=calc(`192.168.${t}.${rnd(1,254)}`,24-Math.log2(cnt)),sip2=sc2.ip||null;
+  const t3=rnd(20,230),sip3=`192.168.${t3}.${rnd(1,254)}`,q=calc(sip3,24-Math.log2(cnt));
+  sec('Supernet (no calculator)','3-12',[
+    T(`<span class="mono">${sip}</span> / <span class="mono">${mask(sp)}</span>: network-ID`,n2ip(sc.net),`Block ${256-(maskOf(sp)>>>8&255)} in the 3rd octet.`),
+    T('Same address: broadcast',n2ip(sc.bc),'Next block minus 1.'),
+    T(`<span class="mono">${sip3}</span> is in a supernet of ${cnt} × 256 addresses: subnet mask`,mask(24-Math.log2(cnt)),`3rd octet = 256 − ${cnt}.`),
+    T('Same supernet: network-ID',n2ip(q.net),`Multiple of ${cnt} at or below ${t3}.`),
+    T('Same supernet: broadcast',n2ip(q.bc),'Next multiple minus 1.')]);
+
+  const r=rnd(20,200),P=`172.16.${r}`;
+  sec('Static and default route (VLSM)','7-3',[
+    T(`R0 must reach LAN <span class="mono">${P}.64/27</span> via <span class="mono">${P}.98</span>. Complete: ip route …`,`${P}.64 255.255.255.224 ${P}.98`,'ip route network mask next-hop.'),
+    T(`R1 gets a default route via <span class="mono">${P}.97</span>. Complete: ip route …`,`0.0.0.0 0.0.0.0 ${P}.97`,'0.0.0.0 0.0.0.0 = everything else.')]);
+
+  const v=pick([10,20,30,40,50]),port2=rnd(2,20);
+  sec(`VLAN by CLI: VLAN ${v}, PC on fa0/${port2}, router on gi0/0`,'4-4',[
+    T('switchport mode … (PC port)','access','PC = access port.'),
+    T('switchport access vlan …',v,''),
+    T('switchport mode … (uplink to the router)','trunk','Several VLANs on one cable.'),
+    T('interface … (router subinterface)',`gi0/0.${v}|gigabitethernet0/0.${v}|g0/0.${v}`,'Port.VLAN.'),
+    T('encapsulation dot1Q …',v,''),
+    T(`ip address … (gateway 192.168.${v}.1/24)`,`192.168.${v}.1 255.255.255.0`,'Address and mask.')]);
+  sec('VLAN questions','4-2',[
+    M('How many usable VLANs does 802.1Q allow?','4094',['4096','1024','255'],'12 bits = 4096, minus 2 reserved.'),
+    M('Which VLAN stays untagged on a trunk?','the native VLAN',['the voice VLAN','every VLAN','VLAN 4095'],'Default VLAN 1.'),
+    M('What is one VLAN?','one broadcast domain',['one collision domain','one router','one cable'],'Broadcasts stay inside the VLAN.')]);
+
+  const gr=()=>hex2(rnd(1,255)).replace(/^0/,'')+pick(['a','1','c','f']);
+  const a1=['2001','0db8',pad(rnd(1,255).toString(16),4),'0000','0000','0000',pad(rnd(1,4095).toString(16),4),'00'+hex2(rnd(16,255))];
+  const a2=['fe80','0000','0000','0000',pad(rnd(4096,65535).toString(16),4),'0'+pad(rnd(256,4095).toString(16),3),'0000',pad(rnd(1,15).toString(16),4)];
+  sec('IPv6','6-1',[
+    T(`Shorten: <span class="mono">${a1.join(':')}</span>`,v6short(a1),'Drop front zeros, then :: for the longest zero row.'),
+    T(`Write in full: <span class="mono">${v6short(a2)}</span>`,a2.join(':'),'8 groups of 4 characters.'),
+    M('A link-local address starts with…','fe80',['2001','ff02','fd00'],'fe80::/10, never routed.'),
+    M('What replaces broadcast in IPv6?','multicast',['unicast','NAT','ARP'],'Addresses starting with ff.'),
+    M('Which is true for the IPv6 header?','always 40 bytes, no checksum',['20 to 60 bytes, has a checksum','routers may fragment','12 fields'],'See the table IPv4 vs IPv6.')]);
+
+  sec('Dual stack by CLI (exercise 9), port gi0/1','7-3',[
+    T('Global command that switches IPv6 routing on','ipv6 unicast-routing','Off by default.'),
+    T(`ip address … (192.168.${v}.1/24)`,`192.168.${v}.1 255.255.255.0`,''),
+    T(`ipv6 address … (global 2001:db8:0:${x}::1/64)`,`2001:db8:0:${x}::1/64`,''),
+    T(`ipv6 address … (link-local fe80::${y})`,`fe80::${y} link-local`,'Add the word link-local.'),
+    T('Command that switches the port on','no shutdown|no shut','')]);
+  sec('Bonus (exercise 10)','6-5',[T(`To reach <span class="mono">2001:2::/64</span> via gi0/0, next hop fe80::3. Full command:`,'ipv6 route 2001:2::/64 gi0/0 fe80::3','ipv6 route prefix interface next-hop.')]);
+  return S;
+}
+lesson('7-4',7,'Mock exam (new numbers each time)',root=>{
+  let timer=null;
+  function start(){
+    const S=mockExam(),all=S.flatMap(s=>s.items);
+    let n=0;
+    root.innerHTML=`<p class="lead">${all.length} questions from your teacher's list. No calculator, use paper. Grade it at the bottom. Leaving this page clears your answers.</p><p class="mini" id="clk"></p>`+
+      S.map(s=>`<div class="ex"><p class="exh">${s.name}</p>${s.pre||''}`+s.items.map(it=>{const i=n++;return `<div data-mx="${i}" style="margin:12px 0"><p style="margin:0 0 4px"><b>${i+1}.</b> ${it.q}</p>`+(it.o?`<select aria-label="answer ${i+1}" style="max-width:100%;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px"><option value="">choose…</option>${it.o.map(z=>`<option>${z}</option>`).join('')}</select>`:`<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer ${i+1}" style="width:100%;max-width:360px">`)+`<div class="fb"></div></div>`;}).join('')+'</div>').join('')+
+      `<div class="row"><button class="btn pri" id="mxgr" type="button">Grade my exam</button><button class="btn" id="mxnw" type="button">New exam</button></div><div id="mxsc"></div>`;
+    const t0=Date.now(),clk=$('#clk',root);
+    clearInterval(timer);
+    const tick=()=>{if(!clk.isConnected){clearInterval(timer);return;}const m=Math.floor((Date.now()-t0)/60000);clk.textContent=`Time used: ${m} min`;};
+    tick();timer=setInterval(tick,10000);
+    $('#mxnw',root).onclick=()=>{start();window.scrollTo(0,0);};
+    $('#mxgr',root).onclick=()=>{
+      const boxes=$$('[data-mx]',root),res=[];
+      all.forEach((it,i)=>{const el=$('input,select',boxes[i]),f=$('.fb',boxes[i]),ok=it.a.split('|').some(a=>norm(a)===norm(el.value));res.push(ok);
+        f.className='fb '+(ok?'ok':'bad');f.innerHTML=ok?'Correct.':`Correct answer: <b class="mono">${it.a.split('|')[0]}</b>. ${it.why}`;});
+      let j=0;const rows=S.map(s=>{const g=s.items.filter(()=>res[j++]).length;return {s,g,t:s.items.length};});
+      const good=res.filter(Boolean).length,pc=Math.round(good/res.length*100);
+      $('#mxsc',root).innerHTML=`<h3>Score: ${good} of ${res.length} (${pc}%)</h3><p class="mini">Weakest parts first. Open the lesson, then take a new exam.</p>`+tbl(['Part','Score','Study'],rows.sort((a,b)=>a.g/a.t-b.g/b.t).map(r=>[r.s.name,`${r.g}/${r.t}`,`<a href="#/${r.s.go}">lesson</a>`]));
+      $('#mxsc',root).scrollIntoView();
+    };
+  }
+  start();
+});
+LESSONS.unshift(...LESSONS.splice(LESSONS.findIndex(l=>l.id==='7-1'),4));
 /* ================= wire the animations into the lessons ================= */
 (function(){
   const add=(id,fn)=>{const L=LESSONS.find(l=>l.id===id);if(!L)return;const old=L.render;L.render=root=>{old(root);fn(root);};};
