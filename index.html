@@ -24,7 +24,7 @@
 html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
 body[data-ch="0"]{--c:var(--grey)} body[data-ch="1"]{--c:var(--orange)} body[data-ch="2"]{--c:var(--green)}
-body[data-ch="3"]{--c:var(--blue)} body[data-ch="4"]{--c:var(--brown)} body[data-ch="5"]{--c:var(--warn)} body[data-ch="6"]{--c:#d58bff}
+body[data-ch="3"]{--c:var(--blue)} body[data-ch="4"]{--c:var(--brown)} body[data-ch="5"]{--c:var(--warn)} body[data-ch="6"]{--c:#d58bff} body[data-ch="7"]{--c:var(--warn)}
 code,.mono{font-family:var(--mono);font-size:.92em}
 code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
 a{color:var(--c)}
@@ -51,7 +51,7 @@ button{font:inherit}
 nav#side .navclose{display:none}
 nav#side{position:sticky;top:51px;align-self:start;height:calc(100vh - 51px);overflow-y:auto;padding:16px 12px 40px 16px;border-right:1px solid var(--line)}
 .ch{margin:0 0 4px;--k:var(--grey)}
-.ch[data-ch="1"]{--k:var(--orange)}.ch[data-ch="2"]{--k:var(--green)}.ch[data-ch="3"]{--k:var(--blue)}.ch[data-ch="4"]{--k:var(--brown)}.ch[data-ch="5"]{--k:var(--warn)}.ch[data-ch="6"]{--k:#d58bff}
+.ch[data-ch="1"]{--k:var(--orange)}.ch[data-ch="2"]{--k:var(--green)}.ch[data-ch="3"]{--k:var(--blue)}.ch[data-ch="4"]{--k:var(--brown)}.ch[data-ch="5"]{--k:var(--warn)}.ch[data-ch="6"]{--k:#d58bff}.ch[data-ch="7"]{--k:var(--warn)}
 .ch h3{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--k);margin:16px 0 6px;display:flex;gap:8px;align-items:center}
 .ch h3::before{content:"";width:14px;height:4px;border-radius:3px;background:var(--k)}
 .ch a{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;padding:6px 8px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.35}
@@ -357,6 +357,7 @@ function stackNote(){return '';}
 
 /* ============ lesson registry, progress, router ============ */
 const CHAPTERS=[
+  {n:7,name:'Exam 15/12'},
   {n:0,name:'Binary and hex'},
   {n:1,name:'1 · Patchkabel'},
   {n:2,name:'2 · OSI and TCP/IP'},
@@ -2235,7 +2236,7 @@ lesson('6-3',6,'IPv6: address types and header',root=>{
   mcq($('#q',root),[q('2a02:1810:4d1c:a00::1',true,'It starts with 2.'),q('fe80::1',false,'fe80 is link-local.'),q('3001:abcd::5',true,'It starts with 3.'),q('fd00::12',false,'fd is unique local.'),q('ff02::1',false,'ff is multicast (all nodes).')]);
 });
 
-lesson('6-4',6,'IPv6: NDP, SLAAC and DHCPv6',root=>{
+lesson('6-4',6,'IPv6: NDP, SLAAC, DHCPv6 (not on exam)',root=>{
   root.innerHTML=`
   <p class="lead">No broadcast in IPv6: devices use <b>multicast</b> (ff…). <b>ff02::1</b> = all devices, <b>ff02::2</b> = all routers, <b>ff02::1:ffxx:xxxx</b> = solicited-node (last 6 hex characters of the address).</p>
   <h3>NDP: who has this address?</h3><div id="a"></div>
@@ -2256,7 +2257,7 @@ lesson('6-4',6,'IPv6: NDP, SLAAC and DHCPv6',root=>{
 
 lesson('6-5',6,'IPv6 in Packet Tracer',root=>{
   root.innerHTML=`
-  <p class="lead">The commands from exercises 9, 10 and 12.</p>
+  <p class="lead">The commands from exercises 9, 10 and 12. <b>Exam:</b> exercise 9, and 10 as a bonus. SLAAC (12) is not needed.</p>
   <div class="warn"><p>IPv6 routing is <b>off</b> by default on Cisco. Always type <span class="mono">ipv6 unicast-routing</span> first. Without it SLAAC does not work either.</p></div>
   <h3>Dual stack on one interface (exercise 9)</h3>
 <pre class="mono">enable
@@ -2314,6 +2315,42 @@ lesson('5-2',5,'Endless subnet trainer',root=>{
   $('#hn',root).onclick=()=>{const b=256-(maskOf(cur.p)&255);$('#hint',root).innerHTML=`<p class="mini">Block size = 256 − ${(maskOf(cur.p)&255)} = <b>${b}</b>. Last octet ${cur.ip.split('.')[3]} lies between multiples of ${b}.</p>`;};
   nw();
 });
+/* ================= EXAM 15/12 ================= */
+lesson('7-1',7,'Exam checklist (15/12, 9:00)',root=>{
+  const L=(...ids)=>ids.map(i=>{const l=LESSONS.find(x=>x.id===i);return `<a href="#/${i}">${l.title}</a>`;}).join('<br>');
+  root.innerHTML=`<p class="lead">Your teacher's list. Be there well before <b>9:00</b>: if you are late you only start at 10:45. It ends at 12:00.</p>
+  <div class="warn"><p>IPv6: <b>from 5.4 on you do not need it</b> (NDP, SLAAC, DHCPv6). Only exercise 9 (dual stack), plus exercise 10 as a bonus question.</p></div>
+  <h3>Cables</h3>${tbl(['Know','Study'],[['Cable types, cross vs straight-through, T-568B colours, categories',L('1-1','1-2','1-3')]])}
+  <h3>OSI, TCP/IP and headers</h3>${tbl(['Know','Study'],[['OSI vs TCP/IP, layers, PDU, protocol stack',L('2-1','2-2','2-3','2-6')],['Header sizes and fields in a hex frame',L('2-5','7-2')]])}
+  ${tbl(['Header','Bytes'],[['Ethernet (+ 4 FCS at the end)','14'],['802.1Q VLAN tag','4'],['IPv4','20 (up to 60)'],['IPv6','40, always'],['TCP','20 (up to 60)'],['UDP','8']])}
+  <h3>Subnetting, VLSM, routing, supernet</h3>${tbl(['Know','Study'],[['Subnets 2, 4, 8, 16, 32; mask, subnet-ID and broadcast <b>in binary</b>',L('0-1','3-1','3-2','3-3','3-5')],['VLSM, large to small and small to large',L('3-6','3-7','3-8')],['Packet Tracer: subnets, VLSM, static and default route',L('3-9','3-10','3-11','7-3')],['Supernet from mask or block size: make your own table, no calculator',L('3-3','3-12','3-13')]])}
+  <h3>VLAN and IPv6</h3>${tbl(['Know','Study'],[['VLAN terms and questions',L('4-1','4-2','4-4')],['VLAN by CLI (you fill in the parameters)',L('4-3','7-3')],['IPv6 terms, differences with IPv4, shorten and write in full',L('6-1','6-3')],['Dual stack by CLI (exercise 9), bonus exercise 10',L('7-3','6-5')]])}
+  <div class="tip"><p>Also watch the instruction videos and go through the slides, as your teacher asks.</p></div>`;
+});
+lesson('7-2',7,'Read an IPv6 frame (hex)',root=>{
+  const b=('aa bb cc 00 00 02 aa bb cc 00 00 01 86 dd 60 00 00 00 00 14 06 40 '+
+   '20 01 0d b8 00 00 00 01 00 00 00 00 00 00 00 02 20 01 0d b8 00 00 00 03 00 00 00 00 00 00 00 02 '+
+   'c0 01 00 50 00 00 00 01 00 00 00 00 50 02 20 00 00 00 00 00').split(' ').map(x=>parseInt(x,16));
+  const F=[[0,6,'Destination MAC','6 bytes','aa:bb:cc:00:00:02'],[6,12,'Source MAC','6 bytes','aa:bb:cc:00:00:01'],[12,14,'EtherType','2 bytes','86 dd = IPv6 (08 00 would be IPv4)'],[14,18,'Version, traffic class, flow label','4 bytes','first digit 6 = IPv6'],[18,20,'Payload length','2 bytes','00 14 = 20 bytes after the IPv6 header'],[20,21,'Next Header','1 byte','06 = TCP (11 = UDP, 3a = ICMPv6)'],[21,22,'Hop Limit','1 byte','40 = 64'],[22,38,'Source IPv6','16 bytes','2001:db8:0:1::2'],[38,54,'Destination IPv6','16 bytes','2001:db8:0:3::2'],[54,56,'Source port','2 bytes','c0 01 = 49153'],[56,58,'Destination port','2 bytes','00 50 = 80 (HTTP)'],[58,74,'Rest of the TCP header','16 bytes','sequence, ack, flags, window, checksum']];
+  root.innerHTML=`<p class="lead">Ethernet <b>14</b> + IPv6 <b>40</b> + TCP <b>20</b> = 74 bytes. Tap a field to light it up.</p><div class="row" id="c"></div><div id="d" style="margin-top:10px"></div><div class="card" id="i"></div>
+  <div class="key"><p><b>Method:</b> find <span class="mono">86 dd</span>. Then count: 4 bytes, 2 length, 1 next header, 1 hop limit, <b>16 source</b>, <b>16 destination</b>.</p></div><h3>Your turn (same frame)</h3><div id="t"></div>`;
+  const show=k=>{const f=F[k];$('#d',root).innerHTML=hexDump(b,[],{s:f[0],e:f[1]});$('#i',root).innerHTML=`<p><b>${f[2]}</b> · ${f[3]}<br><span class="mono">${f[4]}</span></p>`;$$('#c .chip',root).forEach((x,j)=>x.classList.toggle('on',j===k));};
+  $('#c',root).innerHTML=F.map(f=>`<button class="chip" type="button">${f[2]}</button>`).join('');
+  $$('#c .chip',root).forEach((x,k)=>x.onclick=()=>show(k));show(2);
+  fillTable($('#t',root),{head:['Question','Answer'],rows:[['EtherType (hex)',{a:'86 dd|0x86dd',w:110}],['IPv6 header size in bytes',{a:'40',w:70}],['Hop limit (decimal)',{a:'64',w:70}],['Protocol inside',{a:'TCP',w:90}],['Destination IPv6 (short)',{a:'2001:db8:0:3::2',w:190}],['Destination port',{a:'80',w:70}]]});
+});
+lesson('7-3',7,'CLI practice: fill in the parameters',root=>{
+  root.innerHTML=`<p class="lead">Like the exam: the commands are given, <b>you type the parameters</b>.</p><div id="L"></div>`;
+  const L=$('#L',root);
+  const drill=(title,intro,rows)=>exCard(L,title,x=>{x.innerHTML=`<p>${intro}</p><div id="x"></div>`;fillTable($('#x',x),{head:['Command','Parameter'],rows:rows.map(([c,a])=>[`<span class="m">${c}</span>`,{a,w:200}])});});
+  drill('1 · VLAN on a switch','VLAN <b>30</b> named <b>Sales</b>. The PC is on <b>fa0/5</b>. The uplink to the router is <b>gi0/1</b>.',[['vlan …','30'],['name …','Sales'],['interface …','fa0/5|fastethernet0/5'],['switchport mode …','access'],['switchport access vlan …','30'],['interface …','gi0/1|gigabitethernet0/1'],['switchport mode …','trunk']]);
+  drill('2 · Router-on-a-stick','Gateway of VLAN 30 is <b>192.168.30.1/24</b> on router port <b>gi0/0</b>.',[['interface …','gi0/0.30|gigabitethernet0/0.30'],['encapsulation dot1Q …','30'],['ip address …','192.168.30.1 255.255.255.0']]);
+  drill('3 · Dual stack (exercise 9)','Port <b>gi0/2</b>: IPv4 <b>192.168.3.1/24</b>, IPv6 <b>2001:db8:0:3::1/64</b>, link-local <b>fe80::3</b>.',[['ipv6 … (switch routing on)','unicast-routing'],['interface …','gi0/2|gigabitethernet0/2'],['ip address …','192.168.3.1 255.255.255.0'],['ipv6 address … (global)','2001:db8:0:3::1/64'],['ipv6 address … (link-local)','fe80::3 link-local'],['… (switch the port on)','no shutdown|no shut']]);
+  exCard(L,'4 · VLSM + static and default route',x=>{x.innerHTML=`<p>192.168.40.0/24, large to small: <b>LAN A</b> 50 hosts (on R0), <b>LAN B</b> 20 hosts (on R1), <b>link</b> R0–R1. Each router takes the first free host address: R0 first on the link.</p>`+sol('Show the VLSM table',tbl(['Network','Network-ID','Mask','Broadcast'],[['LAN A','192.168.40.0/26','255.255.255.192','.63'],['LAN B','192.168.40.64/27','255.255.255.224','.95'],['Link','192.168.40.96/30','255.255.255.252','.99']]))+'<div id="x"></div>';
+    fillTable($('#x',x),{head:['Command','Parameter'],rows:[['R0 LAN A: ip address …','192.168.40.1 255.255.255.192'],['R0 link: ip address …','192.168.40.97 255.255.255.252'],['R1 link: ip address …','192.168.40.98 255.255.255.252'],['R1 LAN B: ip address …','192.168.40.65 255.255.255.224'],['R0 static: ip route …','192.168.40.64 255.255.255.224 192.168.40.98'],['R1 default: ip route …','0.0.0.0 0.0.0.0 192.168.40.97']].map(([c,a])=>[`<span class="m">${c}</span>`,{a,w:300}])});
+    x.insertAdjacentHTML('beforeend','<div class="key"><p><b>Static route:</b> ip route <i>far network · its mask · next hop</i>. <b>Default route:</b> ip route 0.0.0.0 0.0.0.0 <i>next hop</i> = "everything I do not know goes there".</p></div>');});
+});
+LESSONS.unshift(...LESSONS.splice(LESSONS.findIndex(l=>l.id==='7-1'),3));
 /* ================= wire the animations into the lessons ================= */
 (function(){
   const add=(id,fn)=>{const L=LESSONS.find(l=>l.id===id);if(!L)return;const old=L.render;L.render=root=>{old(root);fn(root);};};
